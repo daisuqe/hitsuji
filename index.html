@@ -867,10 +867,10 @@ function frame(dt){
   if(gLeaf[season]&&!/rain|storm|snow/.test(fx)){gl.uniform1f(U1.haze,0); // 花びら・落ち葉
     for(let i=0;i<34;i++){const b=bits[i],bz=1-b[2]*16,y=5-((b[1]*5+clock*(.45+b[0]*.3))%5),bx=((b[0]*wide*2+clock*.35)%(wide*2))-wide+Math.sin(clock*1.3+i)*.4,g=gLeaf[season];
       draw(U1,[Array.isArray(g[0])?g[i%2]:g,M(T(bx,y,bz),RY(i+clock),RX(Math.sin(clock*2+i)*.9))])}}
-  const rain=/rain|storm/.test(fx),snow=fx==='snow';
-  if(rain||snow){gl.uniform1f(U1.haze,rain?.35:0);const sp=rain?9:1.1,hgt=cam.vh*.95;
-    for(const b of bits){const bz=3-b[2]*13,y=hgt-((b[1]*hgt+clock*sp*(.8+b[2]*.4))%hgt),bx=(b[0]-.5)*wide*1.7+(snow?Math.sin(clock*.8+b[1]*20)*.4:0);
-      draw(U1,[gBit,M(T(bx,y,bz),rain?S(.025,.42,.025):S(.1,.1,.1))])}}
+  // 雪だけ降らせる（雨の日は空をくもらせるだけで、雨粒は出さない）
+  if(fx==='snow'){gl.uniform1f(U1.haze,0);const sp=1.1,hgt=cam.vh*.95;
+    for(const b of bits){const bz=3-b[2]*13,y=hgt-((b[1]*hgt+clock*sp*(.8+b[2]*.4))%hgt),bx=(b[0]-.5)*wide*1.7+Math.sin(clock*.8+b[1]*20)*.4;
+      draw(U1,[gBit,M(T(bx,y,bz),S(.1,.1,.1))])}}
 }
 function loop(t){const dt=Math.min(.05,(t-prev)/1000||0);prev=t;if(!dbg.manual)frame(dt);requestAnimationFrame(loop)}
 /* ───────── 牧場ニュース（天気・日付・ひつじの行動から作る架空のニュース）と、ほのぼのニュース（tools/fetch_news.ps1 が news.js に書き出す本物の見出し） ───────── */

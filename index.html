@@ -409,7 +409,7 @@ const rest=()=>({kick:0,lift:0,yaw:0,pitch:0,roll:0,sq:1,hx:0,hy:0,hz:0,hdy:0,hd
 const MIND=[
  {name:'のんびり屋',v:.65,wait:1.8,eye:.62,nap:2,odds:[.56,.38,.05,.01],like:{'おうちで休む':7,'おうちに飛びこむ':0,'すやすや':16,'うとうと':5,'すわって休む':3,'ぼーっと':2,'あくび':6,'のび':3,'遠くへおさんぽ':.3,'ついていく':.4,'ぴょん':.3,'きょろきょろ':.3,'ダッシュ':.1,'スキップ':.3},tap:[2,.4,1,1,.3,2.5,.5,1,1,.6,.5,.5]},
  {name:'食いしん坊の甘えん坊',v:1,wait:1.25,eye:1,nap:1,odds:[.64,.25,.09,.02],like:{'おうちから顔を出す':6,'おうちで休む':3,'おうちに飛びこむ':.3,'草を食べる':12,'食べ歩き':9,'なかまのそばへ':5,'ついていく':5,'近くにくる':3,'こっちを見る':3,'しっぽをふる':2,'メェとなく':3,'すやすや':.6},tap:[1,.7,1,3,.3,.6,1,2.5,2.5,.8,1,.5]},
- {name:'元気っ子',v:1.75,wait:.65,eye:1,nap:.5,odds:[.3,.28,.36,.06],like:{'おうちに飛びこむ':3,'おうちから顔を出す':2,'おうちで休む':.3,'ぴょん':5,'きょろきょろ':3,'しっぽをふる':2,'なかまを起こす':1.5,'ダッシュ':4,'スキップ':4,'大ジャンプ':3,'くるくる':2,'しっぽを追う':2,'つまずく':2,'すやすや':.12,'うとうと':.1,'すわって休む':.2,'ぼーっと':.4,'遠くをながめる':.4,'あくび':.3},tap:[.5,2,2,.4,1,.6,2.5,1.5,.8,1,2,3]}];
+ {name:'元気っ子',v:1.75,wait:.65,eye:1,nap:.5,odds:[.3,.28,.36,.06],like:{'おうちに飛びこむ':3,'おうちから顔を出す':2,'おうちで休む':.3,'ぴょん':5,'きょろきょろ':3,'しっぽをふる':2,'なかまを起こす':1.5,'ダッシュ':4,'スキップ':4,'大ジャンプ':3,'くるくる':2,'しっぽを追う':2,'でんぐり返し':2,'すやすや':.12,'うとうと':.1,'すわって休む':.2,'ぼーっと':.4,'遠くをながめる':.4,'あくび':.3},tap:[.5,2,2,.4,1,.6,2.5,1.5,.8,1,2,3]}];
 const FUR=[[.87,.81,.57],[1.33,1.68,2.05],[.085,.066,.058]],FACE=[[.93,.79,.58],undefined,[.34,.185,.105]]; // ベージュ・白・こげ茶（元の毛色に掛ける倍率）。FACE は同じ順の、顔と耳の色（undefined は白のまま）
 const SIZE=[1.06,.6,.82],RANK=[0,2,1]; // 大きさ（ベージュ・白・こげ茶）と、大きい順の番号
 const flock=[0,1,2].map(i=>({i,tint:FUR[i],mind:MIND[i],tired:0,offx:0,peak:0,k:SIZE[i],x:[0,-3,2.9][i],z:[.6,-.7,-1.6][i],h:0,on:null,th:0,g:1,gT:1,v:0,gen:null,ctx:null,m:-1,tier:0,p:rest(),last:rest(),from:rest(),bt:1,bd:.35,seed:i*7.3,blink:2+i,zt:0,top:0,base:0}));
@@ -482,7 +482,7 @@ function*sync(s,c){const n=++s.stage;c.a[n]=(c.a[n]||0)+1;let t=0;cut(s);while(c
 function*tumble(s,dx,dz,D){ // 転がる
   const a=Math.hypot(dx,dz)||1;dx/=a;dz/=a;const lx=dx*cos(s.th)-dz*sin(s.th),lz=dx*sin(s.th)+dz*cos(s.th),side=Math.abs(lx)>Math.abs(lz),n=1,d=.9+n*.45,x=s.x,z=s.z;
   yield*act(s,d,(p,t)=>{const u=1-(1-cl(t/d))**2.2,r=TAU*n*u;if(side)p.roll=-Math.sign(lx)*r;else p.pitch=Math.sign(lz)*r;p.lift=.8*Math.abs(sin(u*PI*n))*(1-u);p.eye=.2;p.ear=.7*sin(t*20);p.l0=p.l1=-.4;p.l2=p.l3=.4;s.z=cl(z+dz*D*u,-12,1.6);s.x=inX(x+dx*D*u,s.z)},.1)}
-const dizzy=s=>act(s,2.4,(p,t,d)=>{const e=env(t,d,.2,.5);p.fold=.7*e;p.hz=.28*sin(t*6)*e;p.hx=.12*cos(t*6)*e;p.roll=.05*sin(t*6+1)*e;p.eye=.35});
+const glow=s=>act(s,2.4,(p,t,d)=>{const e=env(t,d,.3,.5);p.fold=.6*e;p.eye=1-.88*e;p.roll=.05*sin(t*4)*e;p.tail=.6*sin(t*14)*e;p.ear=.2*sin(t*4)*e;if(clock>s.zt){s.zt=clock+1.6;floaty(s,'♪')}}); // 楽しかった余韻にひたる
 function*bleat(s){yield*act(s,1.5,(p,t,d)=>{const e=env(t,d,.25,.4);p.hx=-.28*e;p.hdy=.1*e;p.pitch=-.05*e;p.eye=1-.85*e;p.hz=.03*sin(t*40)*e;if(!s.said&&t>.25){s.said=1;floaty(s,'メェ〜')}});s.said=0}
 
 /* [名前, 出やすさ, 動き]  0=定番 1=ときどき 2=レア 3=激レア。最後の数字 3 は3匹いっしょ */
@@ -502,7 +502,7 @@ const MOVES=[
  ['すやすや',1,function*(s){yield*act(s,rnd(11,18)*(s.mind?.nap||1),(p,t,d)=>doze(p,t,d,s),.6)}],
  ['なかまを起こす',1,function*(s){const o=flock.find(o=>o!==s&&sleeping(o)&&!o.ctx)||flock[0],k=s.x<o.x?-1:1; // 元気っ子だけ。寝ている子のそばで跳ねる
    yield*go(s,()=>[inX(o.x+k*2.1,o.z),o.z+.3],1,{max:12});yield*turn(s,toward(s,o),3);yield*act(s,2.4,(p,t)=>hop(p,t%.8/.8,1.3),.1);
-   if(sleeping(o)&&!o.ctx)begin(o,Math.random()<.45?startle:function*(o){yield*act(o,2,(p,t,d)=>{doze(p,9,99,o);p.eye=t>.5&&t<1.3?.5:.1;p.hz=-.15*env(t,d)});yield*act(o,9,(p,t)=>doze(p,t+3,99,o),.5)},1);yield*stand(s,2)}],
+   if(sleeping(o)&&!o.ctx)begin(o,Math.random()<.45?delight:function*(o){yield*act(o,2,(p,t,d)=>{doze(p,9,99,o);p.eye=t>.5&&t<1.3?.5:.1;p.hz=-.15*env(t,d)});yield*act(o,9,(p,t)=>doze(p,t+3,99,o),.5)},1);yield*stand(s,2)}],
  ['のび',1,function*(s){yield*act(s,3.6,(p,t,d)=>{const e=env(t,d,1,.6);p.pitch=.16*e;p.l0=p.l1=-.5*e;p.hx=-.4*e;p.hdy=-.1*e;p.eye=1-.85*e;p.tail=.5*sin(t*18)*e;p.roll=.015*sin(t*40)*e})}],
  ['ぶるぶる',1,function*(s){yield*act(s,2.2,shake)}],
  ['くしゃみ',1,function*(s){yield*act(s,2.6,(p,t)=>{const a=ss(t/1.3)*(1-ss((t-1.4)/.08)),b=ss((t-1.4)/.08)*(1-ss((t-1.6)/.6));p.hx=-.3*a+.5*b;p.hdy=.08*a-.2*b;p.pitch=-.06*a+.1*b;p.eye=1-.88*Math.max(a,b);p.lift=.18*b;p.ear=.8*b;if(!s.said&&t>1.45){s.said=1;floaty(s,'くしゅん')}});s.said=0}],
@@ -535,11 +535,11 @@ const MOVES=[
  ['さかだち',2,function*(s){yield*turn(s,rnd(-.5,.5));yield*act(s,6,(p,t)=>{const a=ss((t-.15)/.7),b=ss((t-5)/.7),u=a-b,k=u*sin(t*6)*.7;p.roll=PI*u+.07*sin(t*4)*u;p.lift=.7*(sin(cl((t-.15)/.7)*PI)+sin(cl((t-5)/.7)*PI));p.l0=p.l3=k;p.l1=p.l2=-k;p.ear=-.5*u})}],
  ['ダッシュ',2,function*(s){for(let i=0;i<3;i++){const z=rnd(-9,0);yield*go(s,[(s.x>0?-1:1)*halfW(z)*.9,z],4.2,{pose:(p,w)=>{p.ear=-.8;p.pitch=.07;p.lift+=.12*Math.abs(sin(w))}})}yield*stand(s,3)}],
  ['スキップ',2,function*(s){for(let i=0;i<2;i++)yield*go(s,spot(s,-8,1),1.5,{pose:(p,w)=>{p.lift=.6*Math.abs(sin(w*.5));p.ear=.5*sin(w);p.hz=.14*sin(w*.5)}})}],
- ['しっぽを追う',2,function*(s){const k=coin(),a=s.th;yield*act(s,3.4,(p,t,d)=>{const e=env(t,d,.4,.5);kick(p,t,e);p.hy=k*.6*e;p.hz=-k*.15*e;p.tail=k*.7*e;s.th=wrap(a+k*TAU*ss((t-.4)/2.5))});yield*dizzy(s)}],
+ ['しっぽを追う',2,function*(s){const k=coin(),a=s.th;yield*act(s,3.4,(p,t,d)=>{const e=env(t,d,.4,.5);kick(p,t,e);p.hy=k*.6*e;p.hz=-k*.15*e;p.tail=k*.7*e;s.th=wrap(a+k*TAU*ss((t-.4)/2.5))});yield*glow(s)}],
  ['あおむけ',2,function*(s){const k=coin();yield*act(s,8,(p,t,d)=>{const e=ss(t/1)*ss((d-t)/1);p.roll=k*PI*e;const q=.5*sin(t*4)*e;p.l0=q;p.l1=-q;p.l2=.4*sin(t*3+1)*e;p.l3=-p.l2;p.eye=1-.8*e;p.tail=.4*sin(t*4)*e})}],
  ['大ジャンプ',2,function*(s){yield*act(s,3.6,(p,t)=>t<.85?hop(p,t/.85,.6):t<1.75?hop(p,(t-.85)/.9,1.1):hop(p,(t-1.75)/1.6,4.4),.1)}],
  ['うしろ歩き',2,function*(s){yield*turn(s,s.x>0?1.3:-1.3);yield*slide(s,6,.5,-1)}],
- ['つまずく',2,function*(s){yield*go(s,near(s,3,5),2.6);yield*act(s,2.6,(p,t,d)=>{const e=ss(t/.22)*ss((d-t)/.7);p.pitch=.5*e;p.hx=.2*e;p.eye=1-.88*e;p.ear=.8*e;p.l2=p.l3=.7*e;p.lift=.35*sin(cl(t/.3)*PI)},.12);yield*act(s,1.8,shake)}],
+ ['でんぐり返し',2,function*(s){yield*go(s,near(s,3,5),2.2);yield*tumble(s,sin(s.th),cos(s.th),2.2);floaty(s,'♪');yield*act(s,1.8,(p,t)=>{hop(p,t%.9/.9,.9);p.tail=.7*sin(t*14)},.1)}],
  ['メェとなく',2,function*(s){yield*bleat(s);yield*stand(s,1);yield*bleat(s)}],
  ['おいかけっこ',2,function*(s,c,r){const at=a=>[3.4*sin(a),-5+3.4*cos(a)],a0=-r*1.05;yield*go(s,at(a0),1.3);yield*sync(s,c);yield*act(s,7.8,(p,t,d)=>{t=Math.max(0,t-(s.lag||0));const u=t<d-1?t:d-1+ss(t-d+1)*.5,a=a0+.85*Math.max(0,u-.5+.5*Math.exp(-u*2));[s.x,s.z]=at(a);s.th=Math.atan2(cos(a),-sin(a));gait(p,t*13+r*2.1,.7*env(t,d));p.ear=-.5;p.lift+=.06})},3],
  ['一列で行進',2,function*(s,c,r){const k=c.k,z=-4.5,e=halfW(z),v=.8;yield*go(s,[k*(-e+(2-r)*2.6),z],1.1);yield*turn(s,k*PI/2);yield*sync(s,c);yield*late(s);yield*go(s,[k*(e-r*2.6),z],v,{pose:(p,w)=>{p.hx=-.12}})},3],
@@ -554,7 +554,7 @@ const MOVES=[
  ['ムーンウォーク',3,function*(s){yield*turn(s,s.x>0?PI/2:-PI/2);yield*slide(s,6,1,1);yield*act(s,1.3,(p,t,d)=>{p.yaw=TAU*ss(t/d)})}],
  ['巨大化',3,function*(s){s.gT=2;yield*act(s,7,(p,t,d)=>{idle(p,t,s);if(t<1.6)p.roll=.03*sin(t*50)});s.gT=1;yield*stand(s,2.5)}],
  ['ちびひつじ',3,function*(s){s.gT=.35;yield*stand(s,1.6);for(let i=0;i<3;i++)yield*go(s,near(s,2,4),1.8);s.gT=1;yield*act(s,2,shake)}],
- ['ブレイクダンス',3,function*(s){yield*act(s,4.6,(p,t,d)=>{const e=ss(t/.7)*ss((d-t)/.7);p.roll=PI*e;p.yaw=TAU*ss((t-.8)/(d-1.7));p.lift=.6*(sin(cl(t/.7)*PI)+sin(cl((d-t)/.7)*PI));kick(p,t,e);p.eye=.3});yield*dizzy(s)}],
+ ['ブレイクダンス',3,function*(s){yield*act(s,4.6,(p,t,d)=>{const e=ss(t/.7)*ss((d-t)/.7);p.roll=PI*e;p.yaw=TAU*ss((t-.8)/(d-1.7));p.lift=.6*(sin(cl(t/.7)*PI)+sin(cl((d-t)/.7)*PI));kick(p,t,e);p.eye=.3});yield*glow(s)}],
  ['ウェーブ',3,function*(s,c,r){yield*go(s,[(r-1)*2.7,-3],1);yield*turn(s,0);yield*sync(s,c);yield*act(s,9,(p,t)=>{const u=t-.4-r*.28;if(u>0&&u<8)hop(p,u%2/1,1.2)},.2);yield*bowOnce(s)},3],
  ['そろってダンス',3,function*(s,c,r){yield*go(s,[(r-1)*2.8,-3+(r===1?1:0)],1);yield*turn(s,0);yield*sync(s,c);yield*late(s);yield*act(s,8.4,sway);yield*act(s,2.6,(p,t)=>{p.yaw=TAU*ss((t-.2)/1.4);hop(p,(t-.2)/1.4,2)});if(r===1)party(0,2,-2);yield*bowOnce(s)},3],
  ['ふんわりロケット',3,function*(s){yield*act(s,1.4,(p,t)=>{const e=ss(t/1.2);p.sq=1-.28*e;p.eye=1-.8*e;p.ear=-.8*e;kick(p,t,e)}); // 胴体3個分くらい、ふわっと浮いて降りる
@@ -590,7 +590,7 @@ MOVES.push(
  ['かけっこ',4,function*(s,c,r){const k=c.k,z=[-7.4,-4.7,-1.9][r],e=halfW(z)*.92;yield*go(s,[-k*e,z],2);yield*turn(s,k*PI/2,2.5);yield*sync(s,c);
    if(r===1)floaty(s,'よーい');yield*act(s,1.6,(p,t)=>{p.pitch=.14;p.fold=.5;p.roll=.03*sin(t*40);p.ear=-.6});if(r===1)floaty(s,'ドン!');yield*late(s);
    yield*go(s,[k*e,z],rnd(3.6,5),{pose:(p,w)=>{p.ear=-.9;p.pitch=.1*sin(w);p.lift+=.3*Math.abs(sin(w))}});
-   if(!c.win){c.win=s;party(s.x-k,1.5,s.z);floaty(s,'1ばん!');yield*turn(s,0,5);yield*cheer(s);yield*act(s,2,(p,t)=>{hop(p,t%1,1.2);p.ear=.5*sin(t*20)},.1)}else{yield*turn(s,toCam(s),3);yield*(Math.random()<.5?faint(s):dizzy(s))}},3],
+   if(!c.win){c.win=s;party(s.x-k,1.5,s.z);floaty(s,'1ばん!');yield*turn(s,0,5);yield*cheer(s);yield*act(s,2,(p,t)=>{hop(p,t%1,1.2);p.ear=.5*sin(t*20)},.1)}else{yield*turn(s,toCam(s),3);yield*(Math.random()<.5?laugh(s):cheer(s))}},3],
  ['ボールあそび',4,function*(s,c,r){const a=[-2.1,0,2.1][r]+PI,R=2.9,P=i=>{const q=[-2.1,0,2.1][i]+PI;return[R*sin(q),-4.6+R*cos(q)]},J=.95,N=12,sq=[0,1,2,0,2,1];
    yield*go(s,P(r),1.6);yield*sync(s,c);
    yield*act(s,J*N+1.6,(p,t)=>{const i=Math.min(N,t/J|0),v=t/J-i,A=sq[i%6],B=sq[(i+1)%6],pa=P(A),pb=P(B);idle(p,t,s);
@@ -603,7 +603,7 @@ MOVES.push(
    yield*act(s,C*3,(p,t)=>{const i=Math.min(2,t/C|0),u=t-i*C,look=u>2.3;
      if(oni){aim(s,look&&u<4.1?PI:0,look?16:7);breathe(p,t,s);if(!look){p.hx=.3;p.eye=.12}else p.ear=.5;const q=i*2+(look?1:0);if(q>said){said=q;floaty(s,look?'ころんだ!':'だるまさんが')}}
      else{const v=ss((u-.15-((r+i)%4<2?.35:0))/1.75);s.z=lerp(zs[i],zs[i+1],v);if(!look){gait(p,u*13+r*1.3,.6);p.hx=.12;p.fold=.4}else{p.roll=sx*(.14+.02*sin(t*38));p.l0=-.9;p.hz=-sx*.3;p.ear=.7;p.lift=.05}}});
-   if(oni){yield*turn(s,PI*.8,6);yield*startle(s)}else{floaty(s,'タッチ!');yield*cheer(s)}},3],
+   if(oni){yield*turn(s,PI*.8,6);yield*delight(s)}else{floaty(s,'タッチ!');yield*cheer(s)}},3],
  ['輪おどり',4,function*(s,c,r){const a0=r*TAU/3,R=2.7,at=a=>[R*sin(a),-4.8+R*cos(a)];yield*go(s,at(a0),1.6);yield*sync(s,c);
    yield*act(s,12,(p,t)=>{t=Math.max(0,t-s.lag);const a=a0+c.k*(t<6?t*.7:(12-t)*.7);[s.x,s.z]=at(a);const w=t*TAU/.8;aim(s,t<9?a+(sin(t*1.3)>0?0:PI*.999):0,6);p.lift=.7*Math.abs(sin(w/2));p.roll=.14*sin(w/2);p.hz=-.3*sin(w/2);p.ear=.6*sin(w);p.tail=sin(w);if(t>9)p.yaw=TAU*ss((t-9.4)/1.6)},.3);
    if(r===0)party(0,2,-4.8);yield*bowOnce(s)},3]);
@@ -692,7 +692,7 @@ const REPLY=[
  function*(s){yield*laugh(s)},
  function*(s){floaty(s,'♪');yield*act(s,3,sway)},
  function*(s){yield*act(s,2.4,(p,t,d)=>{const e=env(t,d,.2,.3);p.hx=.35*Math.max(0,sin(t*7))*e;p.hdy=-.12*Math.max(0,sin(t*7))*e;p.ear=.3*sin(t*7)*e})}, // うんうん
- function*(s){yield*faint(s)}];
+ function*(s){yield*cuddle(s)}];
 function notice(a,rate){for(const o of flock)if(o!==a&&o.tier===0&&!o.ctx&&!o.on&&!o.in&&Math.random()<rate){
   const k=Math.random()<.06?5:Math.random()*5|0,w=rnd(.4,1.3);
   begin(o,function*(o){yield*stand(o,w);yield*turn(o,toward(o,a),3);yield*REPLY[k](o);yield*stand(o,1.5);yield*face(o)},1)}}
@@ -701,17 +701,17 @@ function notice(a,rate){for(const o of flock)if(o!==a&&o.tier===0&&!o.ctx&&!o.on
 const TAP_RATE=.8,FLICK_RATE=.9;
 const toCam=s=>Math.atan2(-s.x,cam.D-s.z);
 function*laugh(s){floaty(s,'ふふっ');yield*act(s,2.2,(p,t,d)=>{const e=env(t,d,.2,.3);p.eye=1-.88*e;p.hx=-.15*e;p.sq=1+.05*sin(t*26)*e;p.hz=.12*sin(t*6)*e;p.ear=.3*sin(t*26)*e;p.tail=.6*sin(t*16)*e})}
-function*faint(s){floaty(s,'パタッ');const k=coin();yield*act(s,4.4,(p,t,d)=>{const e=ss(t/.35)*ss((d-t)/.45);p.roll=k*PI*e;p.eye=1-.9*e;p.lift=.5*sin(cl(t/.35)*PI)+.6*sin(cl((d-t)/.45)*PI);const q=t>2.4&&t<3.1?.5*sin(t*40):0;p.l0=q;p.l3=-q;p.ear=-.6*e},.08)} // しんだふり
-function*angry(s){yield*turn(s,toCam(s),5);floaty(s,'ムッ');yield*act(s,1.8,(p,t,d)=>{const e=env(t,d,.2,.2);p.l0=.8*Math.max(0,sin(t*18))*e;p.l1=.8*Math.max(0,-sin(t*18))*e;p.sq=1+.07*e;p.hx=.2*e;p.ear=-.7*e;p.roll=.03*sin(t*36)*e});
-  const x=s.x,z=s.z,a=s.th;yield*act(s,.5,(p,t,d)=>{const u=ss(t/d);s.z=Math.min(2.2,z+2*u);p.pitch=.12;gait(p,t*30,.7);p.ear=-.8},.08);yield*act(s,.5,(p,t,d)=>{p.hx=.5*sin(t/d*PI);p.sq=1-.15*sin(t/d*PI)},.05);floaty(s,'メッ!');yield*stand(s,1.6)}
+function*cuddle(s){floaty(s,'♥');const k=coin();yield*act(s,4.4,(p,t,d)=>{const e=ss(t/.8)*ss((d-t)/.8);p.roll=k*(1.5+.16*sin(t*3))*e;p.eye=1-.5*e;const q=.35*sin(t*7)*e;p.l0=q;p.l1=-q;p.l2=-q;p.l3=q;p.tail=.8*sin(t*13)*e;p.ear=.2*sin(t*5)*e;if(t>2.2&&clock>s.zt){s.zt=clock+3;floaty(s,'♥')}},.2)} // ごろんと甘える
+function*glad(s){yield*turn(s,toCam(s),4);floaty(s,'♪');yield*act(s,2,(p,t,d)=>{const e=env(t,d,.2,.2);p.l0=.5*Math.max(0,sin(t*14))*e;p.l1=.5*Math.max(0,-sin(t*14))*e;p.tail=.9*sin(t*18)*e;p.ear=.4*sin(t*14)*e;p.hx=-.12*e});
+  const z=s.z;yield*act(s,1.5,(p,t,d)=>{s.z=Math.min(2.2,z+1.5*ss(t/d));hop(p,t%.75/.75,.9);p.ear=.4},.1);floaty(s,'♥');yield*act(s,1.8,(p,t,d)=>{const e=env(t,d,.25,.3);p.eye=1-.88*e;p.tail=.8*sin(t*16)*e;p.sq=1+.04*e})} // 喜んで近づいてくる
 function*shy(s){floaty(s,'♥');yield*act(s,3.6,(p,t,d)=>{const e=env(t,d,.4,.4);p.hx=.3*e;p.hdy=-.12*e;p.fold=.5*e;p.eye=1-.8*e;p.tail=.9*sin(t*18)*e;p.ear=-.4*e})}
 function*jelly(s){floaty(s,'ぷるん');yield*act(s,2,(p,t,d)=>{const e=Math.exp(-t*1.8);p.sq=1-.42*Math.cos(t*13)*e*ss(t/.05);p.ear=.8*sin(t*13)*e;p.eye=.5},.05)}
-function*startle(s){floaty(s,'!!');yield*act(s,1.3,(p,t,d)=>{const u=t/d;p.lift=2.6*4*u*(1-u);p.l0=p.l1=-1;p.l2=p.l3=1;p.roll=.15*sin(t*50);p.ear=sin(t*50)},.05);yield*act(s,.4,(p,t,d)=>{p.sq=1-.35*sin(t/d*PI)},.04);
-  yield*go(s,near(s,3,5),3.6,{max:5,pose:p=>{p.ear=-.8}});yield*turn(s,toCam(s),3);yield*act(s,2,(p,t,d)=>{p.roll=.02*sin(t*50);p.fold=.6*env(t,d);p.hdy=-.15*env(t,d)})} // 逃げて、ふるえながら様子を見る
+function*delight(s){floaty(s,'!');yield*act(s,1.3,(p,t,d)=>{const u=t/d;p.lift=2.2*4*u*(1-u);p.l0=p.l1=-.7;p.l2=p.l3=.7;p.ear=.7*sin(t*20)},.05);yield*act(s,.4,(p,t,d)=>{p.sq=1-.3*sin(t/d*PI)},.04);
+  floaty(s,'♪');yield*go(s,near(s,2,4),2.6,{max:5,pose:skip});yield*turn(s,toCam(s),3);yield*act(s,2,(p,t)=>{hop(p,t%1,.7);p.tail=.8*sin(t*16)},.1)} // びっくりして、うれしくてスキップ
 function*giggleRoll(s){yield*laugh(s);const k=s.x*cos(s.th)>0?-1:1;yield*tumble(s,k*cos(s.th),-k*sin(s.th),3.5);yield*laugh(s)}
 const TAPS=[ // [重み, 動き]
  [12,function*(s){yield*turn(s,toCam(s),4);floaty(s,'?');yield*act(s,2.6,(p,t,d)=>{breathe(p,t,s);p.hx=-.25*env(t,d,.3,.3)})}],
- [11,startle],[11,jelly],[10,shy],[10,angry],[9,faint],[9,giggleRoll],[8,laugh],
+ [11,delight],[11,jelly],[10,shy],[10,glad],[9,cuddle],[9,giggleRoll],[8,laugh],
  [7,bleat],[5,s=>act(s,1.8,shake)],[4,function*(s){floaty(s,'♪');yield*act(s,4.2,sway)}],[4,null]]; // null=レア・激レアのどれか
 const SOLO=POOL[3].filter(i=>MOVES[i][3]!==3);
 function poke(s,f){if(s.on||s.poked)return false;const g=s.gen;s.poked=1;s.gen=(function*(){yield*f(s);s.poked=0;let dt=0;for(;;){if(g.next(dt).done)return;dt=yield}})();return true} // お客さんは反応してから元の用事にもどる
@@ -727,10 +727,10 @@ function flick(s,vx,vy){
   if(Math.random()>FLICK_RATE)return false;
   const v=Math.hypot(vx,vy)||1,D=cl(v*3.2,2,8),dx=vx/v,dz=vy/v*1.4,q=Math.random();
   if(s.guest)return poke(s,function*(s){yield*tumble(s,dx,dz,D)});
-  if(q<.14)begin(s,function*(s){const lx=dx*cos(s.th)-dz*sin(s.th);floaty(s,'ふんっ');yield*act(s,1.8,(p,t)=>{const e=Math.exp(-t*2.6)*Math.cos(t*9)*ss(t/.08);p.roll=-Math.sign(lx||1)*.35*e;p.ear=-.6;p.eye=.4},.05);yield*stand(s,1.5)},1); // ふんばる
+  if(q<.14)begin(s,function*(s){const lx=dx*cos(s.th)-dz*sin(s.th);floaty(s,'♪');yield*act(s,1.8,(p,t)=>{const e=Math.exp(-t*2.6)*Math.cos(t*9)*ss(t/.08);p.roll=-Math.sign(lx||1)*.35*e;p.ear=.3*sin(t*9);p.eye=.6},.05);yield*stand(s,1.5)},1); // ふんばる
   else if(q<.42)begin(s,function*(s){const x=s.x,z=s.z,n=coin();floaty(s,'わ〜');yield*act(s,1.9,(p,t,d)=>{const u=t/d;s.h=(1.5+D*.45)*4*u*(1-u);s.x=inX(x+dx*D*u,s.z);s.z=cl(z+dz*D*u,-12,1.6);p.roll=TAU*n*u;p.ear=sin(t*30);p.l0=p.l3=.8*sin(t*22);p.l1=p.l2=-p.l0},.08);s.h=0;
-    yield*act(s,.5,(p,t,d)=>{p.sq=1-.4*sin(t/d*PI)},.04);yield*(Math.random()<.4?faint(s):dizzy(s))},1); // ふっとぶ
-  else begin(s,function*(s){yield*tumble(s,dx,dz,D);yield*(D>4?dizzy(s):act(s,1.6,shake))},1);
+    yield*act(s,.5,(p,t,d)=>{p.sq=1-.4*sin(t/d*PI)},.04);yield*(Math.random()<.4?cuddle(s):glow(s))},1); // ふっとぶ
+  else begin(s,function*(s){yield*tumble(s,dx,dz,D);yield*(D>4?glow(s):act(s,1.6,shake))},1);
   notice(s,.4);return true}
 
 /* 気分の5段階（1=とてものんびり … 3=ふつう … 5=とても激しい）。なでると下がり、タップで上がる */
@@ -875,23 +875,23 @@ function frame(dt){
 function loop(t){const dt=Math.min(.05,(t-prev)/1000||0);prev=t;if(!dbg.manual)frame(dt);requestAnimationFrame(loop)}
 /* ───────── 牧場ニュース（天気・日付・ひつじの行動から作る架空のニュース）と、ほのぼのニュース（tools/fetch_news.ps1 が news.js に書き出す本物の見出し） ───────── */
 const NEWS={
- any:['大きいひつじ「今日も草がおいしい」','ちいさいひつじ、昼寝の新記録','柵の点検おわる 今日も異常なし','ひつじ会議、議題を忘れて昼寝に','牧場の風、ちょうどいい模様','3匹の仲のよさ、今年も満点','ひつじを数えた人、3匹で寝落ち','ひつじ、雲を仲間とまちがえる','草の食べごろ、しばらく続く見込み','ひつじタワー、ひそかに練習中','富士山、今日もそこにあると確認','しっぽを発見 自分のものと判明','四角い体、寝返りには不利','ひつじ、何かを思い出しかける','柵の向こうの草も同じ味と判明','今日のめぇ〜、声のはりは上々'],
+ any:['大きいひつじ「今日も草がおいしい」','ちいさいひつじ、昼寝の新記録','柵の点検おわる 今日もぴかぴか','ひつじ会議、満場一致でお昼寝に','牧場の風、ちょうどいい模様','3匹の仲のよさ、今年も満点','ひつじを数えた人、3匹でぐっすり','ひつじ、雲とも仲よくなる','草の食べごろ、しばらく続く見込み','ひつじタワー、ひそかに練習中','富士山、今日もそこにあると確認','しっぽを発見 自分のものと判明','四角い体、積みやすいと好評','ひつじ、いいことを思いつく','柵の向こうの草も、おいしいと判明','今日のめぇ〜、声のはりは上々'],
  snow:['雪の下の草、ひつじが全部見つける','雪だるま、4匹目の仲間に認定','ひつじ「寒さ? 毛があるので」'],
- sakura:['桜が満開 ひつじは草のほうを見る','花びら、ひつじの背中に着地','お花見の席、ひつじがほぼ占領'],
- green:['新緑の季節 草の味が深まる','小さな花、食べずにがまん'],
- himawari:['ひまわり、ひつじの背をこえる','ひつじ、毛をぬぎたいと話す','ひまわりとひつじ、同じ方を向く'],
+ sakura:['桜が満開 ひつじは草のほうを見る','花びら、ひつじの背中に着地','お花見の席、ひつじは特等席'],
+ green:['新緑の季節 草の味が深まる','小さな花、みんなでながめる'],
+ himawari:['ひまわり、ひつじの背をこえる','ひつじ、夏の風をまんきつ中','ひまわりとひつじ、同じ方を向く'],
  momiji:['落ち葉のふとん、寝ごこち上々','ひつじ、食欲の秋は一年中','もみじ、ひつじの頭に着地'],
- xmas:['ツリーの星、だれも届かず','贈り物の中身は草と予想','ひつじ、サンタの毛なみをほめる']};
-const FLASH={'みんなでおうち':'3匹、おうちに集合 中でお昼寝','ひつじタワー':'ひつじタワー完成 3匹とも無事','バク宙':'バク宙に成功 本人もおどろく','空を飛ぶ':'ひつじ、耳で空を飛ぶ','ムーンウォーク':'前に歩いて後ろへ進むひつじ','巨大化':'ひつじ、少しの間だけ巨大に','ちびひつじ':'ひつじ縮む 毛の洗いすぎか','ブレイクダンス':'頭で回るひつじ、目も回る','ウェーブ':'3匹の波、きれいに決まる','そろってダンス':'3匹のダンス、息ぴったり','ふんわりロケット':'ひつじ、ふわりと空中散歩','羊の大行進':'羊の群れ、牧場を横切る','群れでお食事':'よその羊たち、草を食べに来る','こひつじの遠足':'こひつじたち、遠足で牧場へ','ピラミッド':'ひつじピラミッド成功 3匹とも無事','かけっこ':'かけっこ開催 賞品は草'};
+ xmas:['ツリーの星、3匹で見あげる','贈り物の中身は草と予想','ひつじ、サンタの毛なみをほめる']};
+const FLASH={'みんなでおうち':'3匹、おうちに集合 中でお昼寝','ひつじタワー':'ひつじタワー完成 ながめは最高','バク宙':'バク宙に成功 本人もにっこり','空を飛ぶ':'ひつじ、耳で空を飛ぶ','ムーンウォーク':'前に歩いて後ろへ進むひつじ','巨大化':'ひつじ、少しの間だけ巨大に','ちびひつじ':'ちびひつじ登場 かわいさ2倍','ブレイクダンス':'頭で回るひつじに、大きな拍手','ウェーブ':'3匹の波、きれいに決まる','そろってダンス':'3匹のダンス、息ぴったり','ふんわりロケット':'ひつじ、ふわりと空中散歩','羊の大行進':'羊の群れ、牧場を横切る','群れでお食事':'よその羊たち、草を食べに来る','こひつじの遠足':'こひつじたち、遠足で牧場へ','ピラミッド':'ひつじピラミッド成功 息ぴったり','かけっこ':'かけっこ開催 賞品は草'};
 let newsAt=45,newsT=-1,newsQ=null,newsLive=false,newsEnd=-99,recent=[];
 function pickNews(){
   const n=new Date(),H=n.getHours(),a=[...NEWS.any,...NEWS[seasonOf(n.getMonth()+1)],...NEWS[seasonOf(n.getMonth()+1)]],now=[];
-  if(H>=22||H<4)now.push('夜ふかしの人へ ひつじは先に寝ます');else if(H>=5&&H<9)now.push('おはようございます 牧場は開店中');else if(H>=11&&H<13)now.push('お昼です ひつじは朝から食事中');else if(H>=15&&H<16)now.push('おやつの時間 ひつじは草を選ぶ');
+  if(H>=22||H<4)now.push('今日もおつかれさま ひつじは夢の中');else if(H>=5&&H<9)now.push('おはようございます 牧場は開店中');else if(H>=11&&H<13)now.push('お昼です ひつじは朝から食事中');else if(H>=15&&H<16)now.push('おやつの時間 ひつじは草を選ぶ');
   if(phase==='dusk')now.push('夕焼けで、ひつじが少し桃色に');
-  if(n.getDay()===1)now.push('月曜日です ひつじは気づかず');if(n.getDay()===5)now.push('金曜日です おつかれさまメェ〜');
+  if(n.getDay()===1)now.push('月曜日です ひつじが応援中');if(n.getDay()===5)now.push('金曜日です おつかれさまメェ〜');
   if(wx){const t=Math.round(wx.current.temperature_2m),k=kind(wx.current.weather_code),p=pops()[0];
     if(t<=5)now.push(`今${t}° ひつじ3匹、くっつく予定`);if(t>=28)now.push(`今${t}° ひつじ、日かげを予約`);
-    if(k==='rain')now.push('雨でひつじ、少しふくらむ見込み');if(k==='snow')now.push('雪とひつじ、見分けがつかず');if(k==='sun'&&phase==='day')now.push('よく晴れて、ひつじがよく乾く');
+    if(k==='rain')now.push('雨音を聞きながら、ひつじはのんびり');if(k==='snow')now.push('雪とひつじ、どちらもふわふわ');if(k==='sun'&&phase==='day')now.push('よく晴れて、ひつじがよく乾く');
     if(p>=50)now.push(`傘の出番です 降水確率${p}%`)}
   for(let d=1;d<=7;d++){const q=new Date(n.getFullYear(),n.getMonth(),n.getDate()+d),name=holidays(q.getFullYear())[(q.getMonth()+1)*100+q.getDate()];if(name){now.push(`あと${d}日で${name} ひつじは毎日休み`);break}}
   const pool=(now.length&&Math.random()<.45?now:a).filter(t=>!recent.includes(t)),t=pool.length?pool[Math.random()*pool.length|0]:a[Math.random()*a.length|0];
